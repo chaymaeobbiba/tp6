@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 8 - Tableau de bord étudiants</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        header h1 {
+            font-size: 1.5rem;
+        }
+        
+        #recherche {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 250px;
+            outline: none;
+        }
+        
+        #formulaireAjout {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        #formulaireAjout input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        #formulaireAjout input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        #btnAjouter {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        #btnAjouter:hover {
+            transform: translateY(-2px);
+            background: #218838;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #f8f9fa;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            font-weight: 600;
+        }
+        
+        th:hover {
+            background: #e9ecef;
+        }
+        
+        th[data-ordre="asc"]::after {
+            content: " ↑";
+        }
+        
+        th[data-ordre="desc"]::after {
+            content: " ↓";
+        }
+        
+        tbody tr {
+            transition: background-color 0.3s;
+        }
+        
+        tbody tr:hover {
+            background-color: #fff3cd !important;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .mention-insuffisant {
+            color: #721c24;
+            background-color: #f8d7da;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .mention-passable {
+            color: #856404;
+            background-color: #fff3cd;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .mention-assez-bien {
+            color: #0c5460;
+            background-color: #d1ecf1;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .mention-bien {
+            color: #004085;
+            background-color: #cce5ff;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .mention-tres-bien {
+            color: #155724;
+            background-color: #d4edda;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        button.supprimer {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button.supprimer:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+        
+        #statistiques {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-weight: bold;
+        }
+        
+        .stat-item {
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+        }
+        
+        .stat-label {
+            color: #666;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>📊 Tableau de bord - Étudiants</h1>
+            <input type="text" id="recherche" placeholder="🔍 Rechercher un étudiant... (Ctrl+F)">
+        </header>
+        
+        <div id="formulaireAjout">
+            <input type="text" id="nom" placeholder="Nom">
+            <input type="text" id="prenom" placeholder="Prénom">
+            <input type="number" id="note" placeholder="Note /20" min="0" max="20">
+            <button id="btnAjouter">➕ Ajouter</button>
+        </div>
+        
+        <table id="tableau">
+            <thead>
+                <tr>
+                    <th data-col="nom">Nom</th>
+                    <th data-col="prenom">Prénom</th>
+                    <th data-col="note">Note</th>
+                    <th>Mention</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="corpsTableau"></tbody>
+        </table>
+        
+        <footer id="statistiques"></footer>
+    </div>
+
+    <script>
+        // Données initiales
+        let etudiants = [];
+        let colonneTri = 'nom';
+        let ordreTri = 'asc';
+        
+        // Éléments DOM
+        const corpsTableau = document.getElementById('corpsTableau');
+        const btnAjouter = document.getElementById('btnAjouter');
+        const recherche = document.getElementById('recherche');
+        const statistiques = document.getElementById('statistiques');
+        
+        // Fonction pour obtenir la mention
+        function getMention(note) {
+            if (note <= 9) return { text: 'Insuffisant', class: 'mention-insuffisant' };
+            if (note <= 11) return { text: 'Passable', class: 'mention-passable' };
+            if (note <= 13) return { text: 'Assez Bien', class: 'mention-assez-bien' };
+            if (note <= 15) return { text: 'Bien', class: 'mention-bien' };
+            return { text: 'Très Bien', class: 'mention-tres-bien' };
+        }
+        
+        // Fonction pour mettre à jour les statistiques
+        function mettreAJourStatistiques() {
+            if (etudiants.length === 0) {
+                statistiques.innerHTML = '<div class="stat-item">Aucun étudiant inscrit</div>';
+                return;
+            }
+            
+            const notes = etudiants.map(e => e.note);
+            const moyenne = (notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(2);
+            const maxNote = Math.max(...notes);
+            const minNote = Math.min(...notes);
+            
+            statistiques.innerHTML = `
+                <div class="stat-item"><span class="stat-label">👨‍🎓 Étudiants:</span><span class="stat-value">${etudiants.length}</span></div>
+                <div class="stat-item"><span class="stat-label">📊 Moyenne:</span><span class="stat-value">${moyenne}/20</span></div>
+                <div class="stat-item"><span class="stat-label">📈 Meilleure note:</span><span class="stat-value">${maxNote}/20</span></div>
+                <div class="stat-item"><span class="stat-label">📉 Moins bonne note:</span><span class="stat-value">${minNote}/20</span></div>
+            `;
+        }
+        
+        // Fonction pour afficher le tableau
+        function afficherTableau() {
+            const texteRecherche = recherche.value.toLowerCase();
+            const etudiantsFiltres = etudiants.filter(e => 
+                e.nom.toLowerCase().includes(texteRecherche) || 
+                e.prenom.toLowerCase().includes(texteRecherche)
+            );
+            
+            // Tri
+            etudiantsFiltres.sort((a, b) => {
+                let valA = a[colonneTri];
+                let valB = b[colonneTri];
+                if (colonneTri === 'note') {
+                    valA = parseFloat(valA);
+                    valB = parseFloat(valB);
+                }
+                if (ordreTri === 'asc') {
+                    return valA > valB ? 1 : -1;
+                } else {
+                    return valA < valB ? 1 : -1;
+                }
+            });
+            
+            corpsTableau.innerHTML = '';
+            etudiantsFiltres.forEach((etudiant, index) => {
+                const row = corpsTableau.insertRow();
+                row.setAttribute('data-nom', etudiant.nom);
+                row.setAttribute('data-prenom', etudiant.prenom);
+                row.setAttribute('data-note', etudiant.note);
+                
+                // Cellule Nom
+                const cellNom = row.insertCell(0);
+                cellNom.textContent = etudiant.nom;
+                
+                // Cellule Prénom
+                const cellPrenom = row.insertCell(1);
+                cellPrenom.textContent = etudiant.prenom;
+                
+                // Cellule Note
+                const cellNote = row.insertCell(2);
+                cellNote.textContent = etudiant.note;
+                
+                // Cellule Mention
+                const cellMention = row.insertCell(3);
+                const mention = getMention(etudiant.note);
+                const span = document.createElement('span');
+                span.className = mention.class;
+                span.textContent = mention.text;
+                cellMention.appendChild(span);
+                
+                // Cellule Actions
+                const cellActions = row.insertCell(4);
+                const btnSupprimer = document.createElement('button');
+                btnSupprimer.textContent = '🗑️ Supprimer';
+                btnSupprimer.className = 'supprimer';
+                btnSupprimer.addEventListener('click', () => {
+                    etudiants.splice(index, 1);
+                    afficherTableau();
+                    mettreAJourStatistiques();
+                });
+                cellActions.appendChild(btnSupprimer);
+                
+                // Surlignage au survol
+                row.addEventListener('mouseenter', () => {
+                    row.style.backgroundColor = '#fff3cd';
+                });
+                row.addEventListener('mouseleave', () => {
+                    row.style.backgroundColor = '';
+                });
+            });
+        }
+        
+        // Fonction pour ajouter un étudiant
+        function ajouterEtudiant() {
+            const nom = document.getElementById('nom').value.trim();
+            const prenom = document.getElementById('prenom').value.trim();
+            const note = parseFloat(document.getElementById('note').value);
+            
+            if (!nom || !prenom || isNaN(note) || note < 0 || note > 20) {
+                alert('Veuillez remplir tous les champs correctement (note entre 0 et 20)');
+                return;
+            }
+            
+            etudiants.push({ nom, prenom, note });
+            document.getElementById('nom').value = '';
+            document.getElementById('prenom').value = '';
+            document.getElementById('note').value = '';
+            
+            afficherTableau();
+            mettreAJourStatistiques();
+        }
+        
+        // Gestion du tri
+        function trierColonne(colonne) {
+            if (colonneTri === colonne) {
+                ordreTri = ordreTri === 'asc' ? 'desc' : 'asc';
+            } else {
+                colonneTri = colonne;
+                ordreTri = 'asc';
+            }
+            
+            // Mise à jour visuelle des en-têtes
+            const ths = document.querySelectorAll('th');
+            ths.forEach(th => {
+                th.removeAttribute('data-ordre');
+            });
+            const thActif = document.querySelector(`th[data-col="${colonne}"]`);
+            thActif.setAttribute('data-ordre', ordreTri);
+            
+            afficherTableau();
+        }
+        
+        // Initialisation des événements
+        btnAjouter.addEventListener('click', ajouterEtudiant);
+        recherche.addEventListener('input', () => afficherTableau());
+        
+        document.querySelectorAll('th[data-col]').forEach(th => {
+            th.addEventListener('click', () => trierColonne(th.getAttribute('data-col')));
+        });
+        
+        // Raccourcis clavier
+        window.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                recherche.focus();
+            }
+            if (e.key === 'Escape') {
+                recherche.value = '';
+                afficherTableau();
+            }
+        });
+        
+        // Ajout d'étudiants de démonstration
+        etudiants = [
+            { nom: 'Dupont', prenom: 'Marie', note: 16 },
+            { nom: 'Martin', prenom: 'Thomas', note: 12 },
+            { nom: 'Bernard', prenom: 'Sophie', note: 8 },
+            { nom: 'Petit', prenom: 'Lucas', note: 14 }
+        ];
+        
+        afficherTableau();
+        mettreAJourStatistiques();
+    </script>
+</body>
+</html>

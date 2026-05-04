@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 2 - Attributs HTML</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        img {
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #218838;
+        }
+        
+        #info {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <img id="photo" src="https://picsum.photos/300/200" alt="Image aléatoire">
+    <br>
+    <button id="btnVerifier">Vérifier l'attribut alt</button>
+    <button id="btnModifier">Changer l'image</button>
+    <p id="info"></p>
+
+    <script>
+        const photo = document.getElementById('photo');
+        const btnVerifier = document.getElementById('btnVerifier');
+        const btnModifier = document.getElementById('btnModifier');
+        const info = document.getElementById('info');
+
+        btnVerifier.addEventListener('click', function() {
+            if (photo.hasAttribute('alt')) {
+                const altValue = photo.getAttribute('alt');
+                info.innerHTML = ` Attribut alt présent : "${altValue}"`;
+            } else {
+                info.innerHTML = " Attribut alt absent, ajout en cours...";
+                photo.setAttribute('alt', 'Photo sans description');
+                info.innerHTML += `<br> Attribut alt ajouté : "${photo.getAttribute('alt')}"`;
+            }
+        });
+
+        btnModifier.addEventListener('click', function() {
+            photo.setAttribute('src', 'https://picsum.photos/300/201');
+            photo.setAttribute('alt', 'Nouvelle image chargée');
+            info.innerHTML = ` Image modifiée<br>`;
+            info.innerHTML += ` src : ${photo.getAttribute('src')}<br>`;
+            info.innerHTML += ` alt : ${photo.getAttribute('alt')}`;
+        });
+    </script>
+</body>
+</html>

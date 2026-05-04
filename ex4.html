@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 4 - classList et style</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        #carte {
+            width: 300px;
+            padding: 20px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background-color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .surligne {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sombre {
+            background-color: #1e1e1e;
+            color: #f0f0f0;
+            border-color: #555;
+        }
+        
+        button {
+            margin: 5px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div id="carte">
+        <h2>Carte interactive</h2>
+        <p>Survolez cette carte pour la mettre en évidence.</p>
+    </div>
+    <div>
+        <button id="btnSombre">Mode sombre</button>
+        <button id="btnReset">Réinitialiser</button>
+    </div>
+
+    <script>
+        const carte = document.getElementById('carte');
+        const btnSombre = document.getElementById('btnSombre');
+        const btnReset = document.getElementById('btnReset');
+
+        carte.addEventListener('mouseenter', function() {
+            carte.classList.add('surligne');
+        });
+
+        carte.addEventListener('mouseleave', function() {
+            carte.classList.remove('surligne');
+        });
+
+        btnSombre.addEventListener('click', function() {
+            carte.classList.toggle('sombre');
+        });
+
+        btnReset.addEventListener('click', function() {
+            carte.className = '';
+        });
+    </script>
+</body>
+</html>

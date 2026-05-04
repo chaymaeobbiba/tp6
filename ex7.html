@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 7 - Souris et coordonnées</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            margin: 0;
+        }
+        
+        #zone {
+            position: relative;
+            width: 600px;
+            height: 400px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        
+        #curseur {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #e94560;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: width 0.1s, height 0.1s;
+            box-shadow: 0 0 10px rgba(233,69,96,0.5);
+            z-index: 100;
+        }
+        
+        #coordonnees {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            font-family: monospace;
+            font-size: 14px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+            z-index: 200;
+        }
+        
+        .etincelle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: yellow;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: etincelleAnim 0.5s ease-out forwards;
+            z-index: 1000;
+        }
+        
+        @keyframes etincelleAnim {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="zone">
+        <div id="curseur"></div>
+        <p id="coordonnees">Déplacez votre souris ici.</p>
+    </div>
+
+    <script>
+        const zone = document.getElementById('zone');
+        const curseur = document.getElementById('curseur');
+        const coordonnees = document.getElementById('coordonnees');
+        
+        zone.addEventListener('mousemove', function(e) {
+            const rect = zone.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+            
+            curseur.style.left = offsetX + 'px';
+            curseur.style.top = offsetY + 'px';
+            coordonnees.innerHTML = `📍 X : ${Math.round(offsetX)} | Y : ${Math.round(offsetY)} | 📄 Page : (${e.pageX}, ${e.pageY})`;
+        });
+        
+        zone.addEventListener('mouseenter', function() {
+            curseur.style.width = '30px';
+            curseur.style.height = '30px';
+        });
+        
+        zone.addEventListener('mouseleave', function() {
+            curseur.style.width = '20px';
+            curseur.style.height = '20px';
+            coordonnees.innerHTML = 'Déplacez votre souris ici.';
+            curseur.style.left = '0px';
+            curseur.style.top = '0px';
+        });
+        
+        zone.addEventListener('click', function(e) {
+            const rect = zone.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const etincelle = document.createElement('div');
+            etincelle.className = 'etincelle';
+            etincelle.style.left = x + 'px';
+            etincelle.style.top = y + 'px';
+            zone.appendChild(etincelle);
+            
+            setTimeout(() => {
+                etincelle.remove();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

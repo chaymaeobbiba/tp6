@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 6 - Détecteur de touches</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        #afficheur {
+            padding: 30px;
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            transition: background-color 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .modificateur {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .modificateur.actif {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .modificateur.inactif {
+            background-color: #9e9e9e;
+            color: #ccc;
+        }
+        
+        #historique {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        #listeHistorique {
+            list-style: none;
+            padding: 0;
+        }
+        
+        #listeHistorique li {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        h2, h3 {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h2>⌨️ Détecteur de touches</h2>
+    <p style="color: white;">Appuyez sur n'importe quelle touche du clavier.</p>
+    
+    <div id="afficheur">
+        <p>Aucune touche détenue.</p>
+    </div>
+    
+    <div id="historique">
+        <h3>Historique des 5 dernières touches</h3>
+        <ul id="listeHistorique"></ul>
+    </div>
+
+    <script>
+        const afficheur = document.getElementById('afficheur');
+        const listeHistorique = document.getElementById('listeHistorique');
+        let historique = [];
+        
+        function getFondCouleur(key, code) {
+            // Touche alphanumérique
+            if (key.length === 1) return '#e3f2fd'; // Bleu clair
+            
+            // Touche fonctionnelle F1-F12
+            if (key.match(/^F[1-9]|F1[0-2]$/)) return '#c8e6c9'; // Vert clair
+            
+            // Touches de navigation
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
+                return '#e1bee7'; // Violet clair
+            }
+            
+            // Autres
+            return '#f5f5f5'; // Gris clair
+        }
+        
+        function mettreAJourHistorique(key, code) {
+            historique.unshift(`${key} (${code})`);
+            if (historique.length > 5) historique.pop();
+            
+            listeHistorique.innerHTML = '';
+            historique.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                listeHistorique.appendChild(li);
+            });
+        }
+        
+        function reinitialiserAffichage() {
+            afficheur.innerHTML = '<p>Aucune touche détenue.</p>';
+            historique = [];
+            listeHistorique.innerHTML = '';
+        }
+        
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                reinitialiserAffichage();
+                return;
+            }
+            
+            const key = e.key;
+            const code = e.code;
+            const shift = e.shiftKey;
+            const ctrl = e.ctrlKey;
+            const alt = e.altKey;
+            
+            // Mettre à jour l'affichage
+            const fondCouleur = getFondCouleur(key, code);
+            afficheur.style.backgroundColor = fondCouleur;
+            
+            afficheur.innerHTML = `
+                <div style="font-size: 48px; margin-bottom: 20px;"> ${key}</div>
+                <div><strong>Code:</strong> ${code}</div>
+                <div style="margin-top: 15px;">
+                    <span class="modificateur ${shift ? 'actif' : 'inactif'}">Shift</span>
+                    <span class="modificateur ${ctrl ? 'actif' : 'inactif'}">Ctrl</span>
+                    <span class="modificateur ${alt ? 'actif' : 'inactif'}">Alt</span>
+                </div>
+            `;
+            
+            mettreAJourHistorique(key, code);
+        });
+    </script>
+</body>
+</html>

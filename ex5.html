@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 5 - Liste de tâches</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f4f6f9;
+        }
+        
+        #formulaire {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        #champTache {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        #btnAjouter {
+            padding: 12px 24px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        #btnAjouter:hover {
+            background-color: #218838;
+        }
+        
+        #listeTaches {
+            list-style: none;
+            padding: 0;
+        }
+        
+        #listeTaches li {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        #listeTaches li:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        #listeTaches li button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        #listeTaches li button:hover {
+            background-color: #c82333;
+        }
+        
+        .date {
+            font-size: 12px;
+            color: #666;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h2>📝 Ma liste de tâches</h2>
+    <div id="formulaire">
+        <input type="text" id="champTache" placeholder="Nouvelle tâche...">
+        <button id="btnAjouter">Ajouter</button>
+    </div>
+    <ul id="listeTaches"></ul>
+
+    <script>
+        const champTache = document.getElementById('champTache');
+        const btnAjouter = document.getElementById('btnAjouter');
+        const listeTaches = document.getElementById('listeTaches');
+
+        function ajouterTache() {
+            const texte = champTache.value.trim();
+            if (texte === '') return;
+            
+            const li = document.createElement('li');
+            const dateCourante = new Date().toLocaleDateString('fr-FR');
+            li.setAttribute('data-created', dateCourante);
+            
+            const span = document.createElement('span');
+            span.innerHTML = `${texte} <span class="date">(ajouté le ${dateCourante})</span>`;
+            
+            const btnSupprimer = document.createElement('button');
+            btnSupprimer.textContent = 'Supprimer';
+            btnSupprimer.addEventListener('click', function() {
+                listeTaches.removeChild(li);
+            });
+            
+            li.appendChild(span);
+            li.appendChild(btnSupprimer);
+            
+            // Insérer au début
+            if (listeTaches.firstChild) {
+                listeTaches.insertBefore(li, listeTaches.firstChild);
+            } else {
+                listeTaches.appendChild(li);
+            }
+            
+            champTache.value = '';
+        }
+        
+        btnAjouter.addEventListener('click', ajouterTache);
+        champTache.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') ajouterTache();
+        });
+    </script>
+</body>
+</html>

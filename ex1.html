@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 1 - innerHTML et outerHTML</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        #sortie {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e8e8e8;
+            border-radius: 5px;
+            font-family: monospace;
+            border: 1px solid #ccc;
+        }
+        
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="titre">Bienvenue sur ma page</h1>
+    <p id="intro">Ceci est le texte d'introduction.</p>
+    <button id="btnModifier">Modifier le contenu</button>
+    <button id="btnAfficher">Afficher outerHTML</button>
+    <div id="sortie"></div>
+
+    <script>
+        const titre = document.getElementById('titre');
+        const intro = document.getElementById('intro');
+        const btnModifier = document.getElementById('btnModifier');
+        const btnAfficher = document.getElementById('btnAfficher');
+        const sortie = document.getElementById('sortie');
+
+        btnModifier.addEventListener('click', function() {
+            titre.textContent = 'Titre modifié par JavaScript !';
+            intro.innerHTML = 'Ce texte a été injecté via <strong>innerHTML</strong>.';
+        });
+
+        btnAfficher.addEventListener('click', function() {
+            const outerHTMLValue = titre.outerHTML;
+            // Échapper les balises pour affichage texte
+            sortie.textContent = outerHTMLValue;
+        });
+    </script>
+</body>
+</html>

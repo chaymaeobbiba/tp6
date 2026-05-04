@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 3 - Dataset</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        li {
+            padding: 12px;
+            margin: 5px 0;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #ccc;
+        }
+        
+        li:hover {
+            transform: translateX(5px);
+            background-color: #e9ecef;
+        }
+        
+        #resultat {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Liste de produits</h2>
+    <ul id="liste">
+        <li data-prix="12.50" data-stock="8" data-nb-clics="0">Stylo rouge</li>
+        <li data-prix="45.00" data-stock="0" data-nb-clics="0">Carnet premium</li>
+        <li data-prix="3.99" data-stock="25" data-nb-clics="0">Gomme</li>
+        <li data-prix="8.20" data-stock="2" data-nb-clics="0">Règle 30cm</li>
+    </ul>
+    <p id="resultat"></p>
+
+    <script>
+        const produits = document.querySelectorAll('#liste li');
+        const resultat = document.getElementById('resultat');
+
+        function mettreAJourCouleur(element, stock) {
+            if (stock == 0) {
+                element.style.color = 'red';
+            } else if (stock <= 3) {
+                element.style.color = 'orange';
+            } else {
+                element.style.color = 'green';
+            }
+        }
+
+        produits.forEach(produit => {
+            const stock = parseInt(produit.dataset.stock);
+            mettreAJourCouleur(produit, stock);
+
+            produit.addEventListener('click', function() {
+                const nom = this.textContent;
+                const prix = this.dataset.prix;
+                const stock = this.dataset.stock;
+                let nbClics = parseInt(this.dataset.nbClics) + 1;
+                this.dataset.nbClics = nbClics;
+                
+                let message = ` Produit : ${nom} |  Prix : ${prix}€ |  Stock : ${stock} unités`;
+                
+                if (stock == 0) {
+                    message += `  (Rupture de stock)`;
+                }
+                
+                message += ` |  Clics : ${nbClics}`;
+                resultat.innerHTML = message;
+            });
+        });
+    </script>
+</body>
+</html>
